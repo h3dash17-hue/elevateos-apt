@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/elevateos-settings/**'
       - 'docs/release-manifest'
+      - '.github/workflows/auto-release.yml'
   workflow_dispatch:
 
 permissions:
@@ -33,21 +34,69 @@ jobs:
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
         run: |
-          if git diff --name-only HEAD~1 HEAD | grep -q '^src/elevateos-settings/' || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if git diff --name-only HEAD~1 HEAD | grep -Eq '^(src/elevateos-settings/|\.github/workflows/auto-release\.yml)' || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             sudo apt-get update
-            sudo apt-get install -y apt-utils gnupg
+            sudo apt-get install -y apt-utils gnupg python3
 
             echo "$GPG_PRIVATE_KEY" | gpg --batch --import
 
+            # 1. Auto-register every extra wallpaper in GNOME Settings
+            python3 - << 'PY'
+          import os
+          from xml.sax.saxutils import escape
+
+          bg_dir = "src/elevateos-settings/usr/share/backgrounds/elevateos"
+          prop_dir = "src/elevateos-settings/usr/share/gnome-background-properties"
+          os.makedirs(prop_dir, exist_ok=True)
+          xml_path = os.path.join(prop_dir, "01-elevateos-extra.xml")
+
+          exts = (".png", ".jpg", ".jpeg", ".webp")
+          files = sorted(
+              f for f in os.listdir(bg_dir)
+              if f.lower().endswith(exts) and f != "wallpaper.png"
+          )
+
+          if files:
+              lines = [
+                  '<?xml version="1.0" encoding="UTF-8"?>',
+                  '<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">',
+                  '<wallpapers>',
+              ]
+              for f in files:
+                  name = escape(os.path.splitext(f)[0])
+                  full = escape(f"/usr/share/backgrounds/elevateos/{f}")
+                  lines += [
+                      '  <wallpaper deleted="false">',
+                      f'    <name>{name}</name>',
+                      f'    <filename>{full}</filename>',
+                      f'    <filename-dark>{full}</filename-dark>',
+                      '    <options>zoom</options>',
+                      '    <shade_type>solid</shade_type>',
+                      '    <pcolor>#000000</pcolor>',
+                      '    <scolor>#000000</scolor>',
+                      '  </wallpaper>',
+                  ]
+              lines.append('</wallpapers>')
+              with open(xml_path, "w", encoding="utf-8") as out:
+                  out.write("\n".join(lines) + "\n")
+          elif os.path.exists(xml_path):
+              os.remove(xml_path)
+          PY
+
+            # 2. Use date-stamped build number (YYYY.MM.DD-N) instead of changing 1.0.x
             CTRL="src/elevateos-settings/DEBIAN/control"
             CUR_VER=$(grep '^Version:' "$CTRL" | awk '{print $2}')
-            MAJOR=$(echo "$CUR_VER" | cut -d. -f1)
-            MINOR=$(echo "$CUR_VER" | cut -d. -f2)
-            PATCH=$(echo "$CUR_VER" | cut -d. -f3)
-            NEW_VER="${MAJOR}.${MINOR}.$(( ${PATCH:-0} + 1 ))"
-
+            TODAY=$(date -u +%Y.%m.%d)
+            if [[ "$CUR_VER" == "${TODAY}-"* ]]; then
+              REV=$(( ${CUR_VER##*-} + 1 ))
+            else
+              REV=1
+            fi
+            NEW_VER="${TODAY}-${REV}"
             sed -i "s/^Version: .*/Version: ${NEW_VER}/" "$CTRL"
 
+            # 3. Fix permissions, pack .deb, and sign repo
+            chmod 644 src/elevateos-settings/usr/share/backgrounds/elevateos/* 2>/dev/null || true
             chmod 755 src/elevateos-settings/DEBIAN
             chmod 755 src/elevateos-settings/DEBIAN/postinst \
                       src/elevateos-settings/usr/bin/do-release-upgrade \
@@ -61,7 +110,7 @@ jobs:
 
             git config user.name "ElevateOS Bot"
             git config user.email "bot@elevateos.org"
-            git add docs/ "$CTRL"
+            git add -A docs/ src/elevateos-settings/
             git commit -m "Auto-publish elevateos-settings ${NEW_VER} [skip ci]"
             git push
           fi
