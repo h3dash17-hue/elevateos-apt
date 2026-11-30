@@ -13,3 +13,18 @@ SHA512: 9065af7c55f3607f91807a5ccb45a1bae7957caeb576ece99e4c37b0d3115826fec86b84
 Description: ElevateOS version utility
  Displays the installed ElevateOS version and update channel.
 
+Package: elevateos-settings
+Architecture: all
+Version: 1.0.0
+Priority: optional
+Section: misc
+Maintainer: ElevateOS <apt@elevateos.org>
+Depends: curl, libglib2.0-bin
+Filename: pool/elevateos-settings_1.0.0_all.deb
+Size: 964676
+MD5sum: 78269e6208df4e77f8097ffce9f07eeb
+SHA1: b2bb72ad567003db39f717e206310fd6acc11678
+SHA256: ea541662c23d6b6f1439ce2ed34d543c335b15a57e52853a7435e97cf2bf2f43
+SHA512: 7484802d5e5a6b3f1ec99668a7692e8cf87bdeea2c55f0d59825978b75fc7b2d3237ef72bffb835144f0daf2169c3a70274ea749cdda34d23cf945720b599a02
+Description: ElevateOS wallpapers, settings, and release upgrader
+

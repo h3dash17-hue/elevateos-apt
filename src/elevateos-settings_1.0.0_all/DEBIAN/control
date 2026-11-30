@@ -1,0 +1,8 @@
+Package: elevateos-settings
+Version: 1.0.0
+Section: misc
+Priority: optional
+Architecture: all
+Depends: curl, libglib2.0-bin
+Maintainer: ElevateOS <apt@elevateos.org>
+Description: ElevateOS wallpapers, settings, and release upgrader
