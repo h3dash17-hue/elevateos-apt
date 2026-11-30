@@ -28,3 +28,18 @@ SHA256: ea541662c23d6b6f1439ce2ed34d543c335b15a57e52853a7435e97cf2bf2f43
 SHA512: 7484802d5e5a6b3f1ec99668a7692e8cf87bdeea2c55f0d59825978b75fc7b2d3237ef72bffb835144f0daf2169c3a70274ea749cdda34d23cf945720b599a02
 Description: ElevateOS wallpapers, settings, and release upgrader
 
+Package: elevateos-settings
+Architecture: all
+Version: 1.0.1
+Priority: optional
+Section: misc
+Maintainer: ElevateOS <apt@elevateos.org>
+Depends: curl, libglib2.0-bin
+Filename: pool/elevateos-settings_1.0.1_all.deb
+Size: 964784
+MD5sum: a4de4820d105429f80abb64d06b1fe96
+SHA1: 000c579be4e80648304dbffeedc49167aca0e27b
+SHA256: f26d7cf8eeb7fcd72fb0db664e5acf9a93d74093e09ae035a539db6704e84fa3
+SHA512: a5eb0f938531714782396f4386bd928273dd1a90138e187b30cc253db89937ae0f4968c1a41515d06ffa7df5e86a9f533e11b3a6e6d6112a3813147c4992b7cc
+Description: ElevateOS wallpapers, settings, and release upgrader
+
