@@ -1,0 +1,15 @@
+Package: elevateos-info
+Architecture: all
+Version: 1.0.0
+Priority: optional
+Section: utils
+Maintainer: ElevateOS <apt@elevateos.org>
+Filename: pool/elevateos-info_1.0.0_all.deb
+Size: 860
+MD5sum: 76f738b662006d1e4dc7c7e3dd224ee3
+SHA1: eb30ad40af8c6eee5d5a168adfae1e9068c84b36
+SHA256: c8e40f12924958669b93da53626c8e37d930e073c36079d6eaa6544bd0d02561
+SHA512: 9065af7c55f3607f91807a5ccb45a1bae7957caeb576ece99e4c37b0d3115826fec86b8413a4e4e8899914b14d0e89bac362e746a19098772f73f254fb790e5f
+Description: ElevateOS version utility
+ Displays the installed ElevateOS version and update channel.
+

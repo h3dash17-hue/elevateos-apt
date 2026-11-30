@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "ElevateOS 1.0 (Debian Trixie base)"
+echo "Update channel: stable (elevateos-apt)"

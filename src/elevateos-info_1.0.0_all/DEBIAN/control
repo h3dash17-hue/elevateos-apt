@@ -1,0 +1,8 @@
+Package: elevateos-info
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: ElevateOS <apt@elevateos.org>
+Description: ElevateOS version utility
+ Displays the installed ElevateOS version and update channel.

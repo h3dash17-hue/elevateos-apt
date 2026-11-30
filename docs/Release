@@ -1,0 +1,21 @@
+Architectures: amd64 all
+Date: Mon, 30 Nov 2026 12:38:50 +0000
+Label: ElevateOS
+Origin: ElevateOS
+Suite: ./
+MD5Sum:
+ 4dbd7ce76bca0d5957980a91087d074e              587 Packages
+ f3445f6cdf257422f277f1e35531a27e              421 Packages.gz
+ af8fb5ffdbce085f9e9209011a810914              108 Release
+SHA1:
+ b25fe77ed848f8515110704be9d85d3235fd620a              587 Packages
+ 6e13e402adcc09173a8952f4e3aabbcb97c912e9              421 Packages.gz
+ 516385633c1ecbedabe2c29575f41faa456268e3              108 Release
+SHA256:
+ e8160a64f238966b3dfe083a9cc35f434ae195102cf9e3652ff9fbaf2c4cf9c8              587 Packages
+ 6a046fa2ce03d6c69601b645e85cd3ef67564c6060a4121457b4cadea8d81ddb              421 Packages.gz
+ 91d885f1ab334c6f91e3cc54d5050998fb0d3903bb2a2d59d1fdfc93e5ab3aa6              108 Release
+SHA512:
+ 4277fae658be5ff6b74381359b0f94f0052d002a0d661c9b9cf0d170f4ad2c595539c7caca3f2977fa883d7d2bfc59888ef6e79bfa3d28ad0401d997f8cf7895              587 Packages
+ 20e3e19553f61e6841f92212d7cafb1006ae98a16ed92931c715640501c121d4ab6d465cdf4b6c1f73ee2be9eccb581c0662ab2230cf648a8475734ba83d670b              421 Packages.gz
+ 9aaed9bf9f5c5cb9891c9c921435edb01861fdd0f1ee2fb4f94500a4510a70c433040aa7247cdad4babdadd96641ea03250b403d43243421943942ada8e9126d              108 Release
