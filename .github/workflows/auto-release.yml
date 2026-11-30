@@ -1,0 +1,79 @@
+name: Auto Publish ElevateOS Updates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/elevateos-settings/**'
+      - 'docs/release-manifest'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Build .deb and sign APT repo when settings change
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          if git diff --name-only HEAD~1 HEAD | grep -q '^src/elevateos-settings/' || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            sudo apt-get update
+            sudo apt-get install -y apt-utils gnupg
+
+            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+
+            CTRL="src/elevateos-settings/DEBIAN/control"
+            CUR_VER=$(grep '^Version:' "$CTRL" | awk '{print $2}')
+            MAJOR=$(echo "$CUR_VER" | cut -d. -f1)
+            MINOR=$(echo "$CUR_VER" | cut -d. -f2)
+            PATCH=$(echo "$CUR_VER" | cut -d. -f3)
+            NEW_VER="${MAJOR}.${MINOR}.$(( ${PATCH:-0} + 1 ))"
+
+            sed -i "s/^Version: .*/Version: ${NEW_VER}/" "$CTRL"
+
+            chmod 755 src/elevateos-settings/DEBIAN
+            chmod 755 src/elevateos-settings/DEBIAN/postinst \
+                      src/elevateos-settings/usr/bin/do-release-upgrade \
+                      src/elevateos-settings/usr/libexec/elevateos-restore-branding 2>/dev/null || true
+
+            dpkg-deb --build --root-owner-group src/elevateos-settings \
+              "docs/pool/elevateos-settings_${NEW_VER}_all.deb"
+
+            chmod +x build-repo.sh
+            ./build-repo.sh
+
+            git config user.name "ElevateOS Bot"
+            git config user.email "bot@elevateos.org"
+            git add docs/ "$CTRL"
+            git commit -m "Auto-publish elevateos-settings ${NEW_VER} [skip ci]"
+            git push
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload docs artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
