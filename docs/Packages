@@ -21,40 +21,10 @@ Section: misc
 Maintainer: ElevateOS <apt@elevateos.org>
 Depends: curl, libglib2.0-bin
 Filename: pool/elevateos-settings_1.0.0_all.deb
-Size: 964676
-MD5sum: 78269e6208df4e77f8097ffce9f07eeb
-SHA1: b2bb72ad567003db39f717e206310fd6acc11678
-SHA256: ea541662c23d6b6f1439ce2ed34d543c335b15a57e52853a7435e97cf2bf2f43
-SHA512: 7484802d5e5a6b3f1ec99668a7692e8cf87bdeea2c55f0d59825978b75fc7b2d3237ef72bffb835144f0daf2169c3a70274ea749cdda34d23cf945720b599a02
-Description: ElevateOS wallpapers, settings, and release upgrader
-
-Package: elevateos-settings
-Architecture: all
-Version: 1.0.1
-Priority: optional
-Section: misc
-Maintainer: ElevateOS <apt@elevateos.org>
-Depends: curl, libglib2.0-bin
-Filename: pool/elevateos-settings_1.0.1_all.deb
-Size: 964784
-MD5sum: a4de4820d105429f80abb64d06b1fe96
-SHA1: 000c579be4e80648304dbffeedc49167aca0e27b
-SHA256: f26d7cf8eeb7fcd72fb0db664e5acf9a93d74093e09ae035a539db6704e84fa3
-SHA512: a5eb0f938531714782396f4386bd928273dd1a90138e187b30cc253db89937ae0f4968c1a41515d06ffa7df5e86a9f533e11b3a6e6d6112a3813147c4992b7cc
-Description: ElevateOS wallpapers, settings, and release upgrader
-
-Package: elevateos-settings
-Architecture: all
-Version: 1.0.2
-Priority: optional
-Section: misc
-Maintainer: ElevateOS <apt@elevateos.org>
-Depends: curl, libglib2.0-bin
-Filename: pool/elevateos-settings_1.0.2_all.deb
-Size: 964880
-MD5sum: 8a4b4b664569ce6c5f155b5bdfc55094
-SHA1: 1d22d04e647b4a9ee73941490ae29fa48a47783c
-SHA256: b8cfc8fd7631d9d8882a8e8fd5bc73cc8a59c09f2510dc208c23274ae8c095a0
-SHA512: bcbfb6c86a2d418a0ac7b1209eb15c2c9e02cf18a5a362d2b9eb8960391ffb99bacdcdd7fc21fab896557a22e03175b53fef7b7bd75c1b5dfec61f996ce3ff1a
+Size: 964876
+MD5sum: 9ae54e5f02ca0bec7396ed51800430dc
+SHA1: f2b41cd06660eb6b73ed4a0476fae03817f6ff5f
+SHA256: 137cb8cb82fc2dfd9e43dd8627ac207fdc9a2c69928a702fd4c144efdf2d2e2c
+SHA512: 0a4adfda48638dd209f696ac3129cedbfb068ec8c70b8d102ca4398b1663e76e642d6082708c3ba5da911675e3d6d87274aa1cef2032f5470731a1134131b446
 Description: ElevateOS wallpapers, settings, and release upgrader
 

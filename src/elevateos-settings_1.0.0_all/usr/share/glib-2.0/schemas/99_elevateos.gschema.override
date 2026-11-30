@@ -9,7 +9,22 @@ button-layout=':minimize,maximize,close'
 [org.gnome.desktop.background]
 picture-uri='file:///usr/share/backgrounds/elevateos/wallpaper.png'
 picture-uri-dark='file:///usr/share/backgrounds/elevateos/wallpaper.png'
+picture-options='zoom'
+color-shading-type='solid'
+primary-color='#000000'
+secondary-color='#000000'
 
 [org.gnome.shell]
 enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'light-style@gnome-shell-extensions.gcampax.github.com']
 favorite-apps=['brave-browser.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Software.desktop', 'org.gnome.Terminal.desktop']
+
+[org.gnome.shell.extensions.dash-to-dock]
+dock-position='BOTTOM'
+dock-fixed=false
+autohide=true
+intellihide=true
+intellihide-mode='ALL_WINDOWS'
+autohide-in-fullscreen=true
+require-pressure-to-show=false
+show-delay=0.05
+click-action='minimize'
