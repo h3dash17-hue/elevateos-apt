@@ -10,3 +10,18 @@ HOME_URL="https://elevateos.org/"
 LOGO=elevateos-logo
 OSREL
 ln -sf ../usr/lib/os-release /etc/os-release
+
+# Remove untouched Debian swirl avatar from existing user home directories
+for home in /home/*; do
+  [ -d "$home" ] || continue
+  face="$home/.face"
+  if [ -f "$face" ]; then
+    if ([ -f /etc/skel/.face ] && cmp -s "$face" /etc/skel/.face) || \
+       grep -qiE 'debian|a80030|d70a53|c70036|ce0056' "$face" 2>/dev/null; then
+      rm -f "$face" "$home/.face.icon"
+    fi
+  fi
+done
+
+# Prevent Debian desktop-base from giving future users the Debian swirl avatar
+rm -f /etc/skel/.face /etc/skel/.face.icon
