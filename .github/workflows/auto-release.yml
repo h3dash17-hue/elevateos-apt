@@ -53,7 +53,7 @@ jobs:
           exts = (".png", ".jpg", ".jpeg", ".webp")
           files = sorted(
               f for f in os.listdir(bg_dir)
-              if f.lower().endswith(exts) and f != "wallpaper.png"
+              if f.lower().endswith(exts) and f not in ("wallpaper.png", "wallpaper-dark.png")
           )
 
           if files:

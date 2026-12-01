@@ -8,7 +8,7 @@ button-layout=':minimize,maximize,close'
 
 [org.gnome.desktop.background]
 picture-uri='file:///usr/share/backgrounds/elevateos/wallpaper.png'
-picture-uri-dark='file:///usr/share/backgrounds/elevateos/wallpaper.png'
+picture-uri-dark='file:///usr/share/backgrounds/elevateos/wallpaper-dark.png'
 picture-options='zoom'
 color-shading-type='solid'
 primary-color='#000000'
