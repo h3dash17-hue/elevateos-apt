@@ -1,0 +1,20 @@
+#!/bin/bash
+set -e
+
+export DEBIAN_FRONTEND=noninteractive
+
+case "$1" in
+  check)
+    apt-get update -qq
+    apt list --upgradable 2>/dev/null | grep -v '^Listing\.\.\.' || true
+    ;;
+  upgrade)
+    apt-get -o Dpkg::Options::="--force-confdef" \
+            -o Dpkg::Options::="--force-confold" \
+            upgrade -y
+    ;;
+  *)
+    echo "Usage: $0 {check|upgrade}" >&2
+    exit 1
+    ;;
+esac

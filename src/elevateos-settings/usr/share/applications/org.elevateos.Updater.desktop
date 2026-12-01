@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=ElevateOS Updater
+Comment=Check for and install ElevateOS and Debian security updates
+Exec=/usr/bin/elevateos-updater
+Icon=system-software-update
+Terminal=false
+Type=Application
+Categories=System;Settings;
+Keywords=update;upgrade;apt;elevateos;

@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+import os
+import subprocess
+import threading
+import urllib.request
+
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, GLib, Gtk
+
+MANIFEST_URL = "https://h3dash17-hue.github.io/elevateos-apt/release-manifest"
+HELPER = "/usr/libexec/elevateos-updater-helper"
+
+
+def read_os_release():
+    data = {}
+    try:
+        with open("/etc/os-release", "r", encoding="utf-8") as f:
+            for line in f:
+                if "=" in line:
+                    k, v = line.strip().split("=", 1)
+                    data[k] = v.strip('"')
+    except OSError:
+        pass
+    return data.get("PRETTY_NAME", "ElevateOS 1.0"), data.get("VERSION_ID", "1.0")
+
+
+class ElevateUpdaterWindow(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="ElevateOS Updater")
+        self.set_default_size(580, 600)
+        self.pkg_rows = []
+        self.busy = False
+        self.pretty_name, self.current_ver = read_os_release()
+
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(Adw.HeaderBar())
+
+        page = Adw.PreferencesPage()
+        toolbar.set_content(page)
+        self.set_content(toolbar)
+
+        # 1. System Status Group
+        status_group = Adw.PreferencesGroup(title="System Status")
+        self.status_row = Adw.ActionRow(
+            title=f"{self.pretty_name} (LTS)",
+            subtitle="Click Check to look for Debian security patches and ElevateOS updates.",
+        )
+        self.spinner = Gtk.Spinner()
+        self.status_row.add_suffix(self.spinner)
+
+        btn_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
+        self.check_btn = Gtk.Button(label="Check")
+        self.check_btn.connect("clicked", self.on_check_clicked)
+
+        self.upgrade_btn = Gtk.Button(label="Install Updates")
+        self.upgrade_btn.add_css_class("suggested-action")
+        self.upgrade_btn.set_sensitive(False)
+        self.upgrade_btn.connect("clicked", self.on_upgrade_clicked)
+
+        btn_box.append(self.check_btn)
+        btn_box.append(self.upgrade_btn)
+        self.status_row.add_suffix(btn_box)
+        status_group.add(self.status_row)
+        page.add(status_group)
+
+        # 2. Available Updates Group
+        self.updates_group = Adw.PreferencesGroup(
+            title="Available Updates",
+            description="No check run yet.",
+        )
+        page.add(self.updates_group)
+
+        # 3. Major Release Group
+        release_group = Adw.PreferencesGroup(title="ElevateOS Release Channel")
+        self.release_row = Adw.ActionRow(
+            title=f"Current Release: ElevateOS {self.current_ver} (LTS)",
+            subtitle="Major OS upgrades only appear when officially released by ElevateOS.",
+        )
+        self.major_btn = Gtk.Button(label="Upgrade", valign=Gtk.Align.CENTER)
+        self.major_btn.add_css_class("suggested-action")
+        self.major_btn.set_visible(False)
+        self.major_btn.connect("clicked", self.on_major_upgrade_clicked)
+        self.release_row.add_suffix(self.major_btn)
+        release_group.add(self.release_row)
+        page.add(release_group)
+
+        # 4. Expandable Live Log Group
+        log_group = Adw.PreferencesGroup(title="Update Log")
+        self.expander = Gtk.Expander(label="Show terminal output")
+        scrolled = Gtk.ScrolledWindow(min_content_height=180, hexpand=True)
+        scrolled.add_css_class("card")
+
+        self.log_view = Gtk.TextView(
+            editable=False,
+            cursor_visible=False,
+            monospace=True,
+            wrap_mode=Gtk.WrapMode.WORD_CHAR,
+            top_margin=8,
+            bottom_margin=8,
+            left_margin=8,
+            right_margin=8,
+        )
+        self.log_buf = self.log_view.get_buffer()
+        scrolled.set_child(self.log_view)
+        self.expander.set_child(scrolled)
+        log_group.add(self.expander)
+        page.add(log_group)
+
+    def set_busy(self, busy, subtitle=None):
+        self.busy = busy
+        self.check_btn.set_sensitive(not busy)
+        if busy:
+            self.upgrade_btn.set_sensitive(False)
+            self.spinner.start()
+        else:
+            self.spinner.stop()
+        if subtitle is not None:
+            self.status_row.set_subtitle(subtitle)
+
+    def append_log(self, text):
+        end = self.log_buf.get_end_iter()
+        self.log_buf.insert(end, text)
+        mark = self.log_buf.create_mark(None, self.log_buf.get_end_iter(), False)
+        self.log_view.scroll_to_mark(mark, 0.0, True, 0.0, 1.0)
+        return False
+
+    def clear_pkg_rows(self):
+        for row in self.pkg_rows:
+            self.updates_group.remove(row)
+        self.pkg_rows.clear()
+
+    def check_major_release_bg(self):
+        try:
+            with urllib.request.urlopen(MANIFEST_URL, timeout=10) as resp:
+                body = resp.read().decode("utf-8", errors="replace")
+            info = {}
+            for line in body.splitlines():
+                if "=" in line:
+                    k, v = line.split("=", 1)
+                    info[k.strip()] = v.strip()
+            latest = info.get("LATEST_VERSION", "")
+            codename = info.get("CODENAME", "")
+            script_url = info.get("UPGRADE_SCRIPT_URL", "")
+
+            if latest and latest != self.current_ver and script_url:
+                GLib.idle_add(self._show_major_available, latest, codename)
+            else:
+                GLib.idle_add(
+                    self.release_row.set_subtitle,
+                    f"You are on the latest supported release: ElevateOS {self.current_ver} (LTS).",
+                )
+        except Exception:
+            GLib.idle_add(
+                self.release_row.set_subtitle,
+                "Could not reach the ElevateOS release server.",
+            )
+
+    def _show_major_available(self, latest, codename):
+        label = f"ElevateOS {latest}" + (f" ({codename})" if codename else "")
+        self.release_row.set_subtitle(f"New major release available: {label}")
+        self.major_btn.set_visible(True)
+        return False
+
+    def on_check_clicked(self, _btn):
+        if self.busy:
+            return
+        self.log_buf.set_text("")
+        self.clear_pkg_rows()
+        self.set_busy(True, "Checking Debian and ElevateOS repositories...")
+        threading.Thread(target=self._run_check, daemon=True).start()
+        threading.Thread(target=self.check_major_release_bg, daemon=True).start()
+
+    def _run_check(self):
+        try:
+            proc = subprocess.run(
+                ["pkexec", HELPER, "check"],
+                capture_output=True,
+                text=True,
+            )
+        except FileNotFoundError:
+            GLib.idle_add(self._finish_check, -1, "", "pkexec is not installed.")
+            return
+        GLib.idle_add(self._finish_check, proc.returncode, proc.stdout, proc.stderr)
+
+    def _finish_check(self, code, stdout, stderr):
+        if stderr.strip():
+            self.append_log(stderr + "\n")
+        if code in (126, 127):
+            self.set_busy(False, "Authentication cancelled.")
+            return False
+        if code != 0:
+            self.set_busy(False, "Failed to check for updates. Open Update Log for details.")
+            self.expander.set_expanded(True)
+            return False
+
+        lines = [line.strip() for line in stdout.splitlines() if line.strip()]
+        if not lines:
+            self.updates_group.set_description("Everything is up to date.")
+            self.set_busy(False, "Your system is up to date.")
+            self.upgrade_btn.set_sensitive(False)
+            return False
+
+        self.updates_group.set_description(f"{len(lines)} update(s) ready to install.")
+        for line in lines:
+            pkg_name = line.split("/", 1)[0]
+            details = line.split(" ", 1)[1] if " " in line else line
+            row = Adw.ActionRow(title=pkg_name, subtitle=details)
+            self.updates_group.add(row)
+            self.pkg_rows.append(row)
+
+        self.set_busy(False, f"{len(lines)} update(s) available.")
+        self.upgrade_btn.set_sensitive(True)
+        return False
+
+    def on_upgrade_clicked(self, _btn):
+        if self.busy:
+            return
+        self.log_buf.set_text("")
+        self.expander.set_expanded(True)
+        self.set_busy(True, "Installing updates... Please wait.")
+        threading.Thread(target=self._run_upgrade, daemon=True).start()
+
+    def _run_upgrade(self):
+        try:
+            proc = subprocess.Popen(
+                ["pkexec", HELPER, "upgrade"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+            )
+            for line in proc.stdout:
+                GLib.idle_add(self.append_log, line)
+            code = proc.wait()
+        except Exception as exc:
+            GLib.idle_add(self.append_log, f"Error: {exc}\n")
+            code = 1
+        GLib.idle_add(self._finish_upgrade, code)
+
+    def _finish_upgrade(self, code):
+        if code in (126, 127):
+            self.set_busy(False, "Authentication cancelled.")
+            self.upgrade_btn.set_sensitive(bool(self.pkg_rows))
+        elif code == 0:
+            self.clear_pkg_rows()
+            self.updates_group.set_description("All updates installed.")
+            self.set_busy(False, "Updates installed successfully.")
+            self.upgrade_btn.set_sensitive(False)
+        else:
+            self.set_busy(False, "Update finished with errors. Check the log below.")
+            self.upgrade_btn.set_sensitive(True)
+        return False
+
+    def on_major_upgrade_clicked(self, _btn):
+        subprocess.Popen(["gnome-terminal", "--", "sudo", "do-release-upgrade"])
+
+
+class ElevateUpdaterApp(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="org.elevateos.Updater")
+
+    def do_activate(self):
+        win = self.props.active_window or ElevateUpdaterWindow(self)
+        win.present()
+
+
+if __name__ == "__main__":
+    raise SystemExit(ElevateUpdaterApp().run())

@@ -99,8 +99,8 @@ jobs:
             chmod 644 src/elevateos-settings/usr/share/backgrounds/elevateos/* 2>/dev/null || true
             chmod 755 src/elevateos-settings/DEBIAN
             chmod 755 src/elevateos-settings/DEBIAN/postinst \
-                      src/elevateos-settings/usr/bin/do-release-upgrade \
-                      src/elevateos-settings/usr/libexec/elevateos-restore-branding 2>/dev/null || true
+                      src/elevateos-settings/usr/bin/* \
+                      src/elevateos-settings/usr/libexec/* 2>/dev/null || true
 
             dpkg-deb --build --root-owner-group src/elevateos-settings \
               "docs/pool/elevateos-settings_${NEW_VER}_all.deb"
