@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os
+import json
 import subprocess
 import threading
 import urllib.request
@@ -10,6 +10,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
 MANIFEST_URL = "https://h3dash17-hue.github.io/elevateos-apt/release-manifest"
+CHANGELOG_URL = "https://h3dash17-hue.github.io/elevateos-apt/changelog.json"
 HELPER = "/usr/libexec/elevateos-updater-helper"
 
 
@@ -26,10 +27,152 @@ def read_os_release():
     return data.get("PRETTY_NAME", "ElevateOS 1.0"), data.get("VERSION_ID", "1.0")
 
 
+def fetch_package_details(pkg_name, raw_line):
+    summary = ""
+    changelog = ""
+
+    try:
+        res = subprocess.run(
+            ["apt-cache", "show", pkg_name],
+            capture_output=True,
+            text=True,
+            timeout=8,
+        )
+        desc_lines = []
+        in_desc = False
+        for line in res.stdout.splitlines():
+            if line.startswith("Description-en:") or line.startswith("Description:"):
+                desc_lines.append(line.split(":", 1)[1].strip())
+                in_desc = True
+            elif in_desc:
+                if line.startswith(" "):
+                    cleaned = line.strip()
+                    desc_lines.append("" if cleaned == "." else cleaned)
+                else:
+                    break
+        summary = "\n".join(desc_lines).strip()
+    except Exception:
+        pass
+
+    if pkg_name.startswith("elevateos-"):
+        try:
+            with urllib.request.urlopen(CHANGELOG_URL, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            entries = data.get(pkg_name, [])
+            if entries:
+                blocks = []
+                for item in entries[:8]:
+                    ver = item.get("version", "")
+                    date = item.get("date", "")
+                    notes = item.get("notes", [])
+                    header = f"Version {ver}" + (f" ({date})" if date else "")
+                    bullet_text = "\n".join(f"• {n}" for n in notes) if notes else "• System & desktop improvements"
+                    blocks.append(f"{header}\n{bullet_text}")
+                changelog = "\n\n".join(blocks)
+        except Exception:
+            pass
+
+    if not changelog:
+        try:
+            res = subprocess.run(
+                ["apt-get", "changelog", pkg_name],
+                capture_output=True,
+                text=True,
+                timeout=12,
+            )
+            if res.returncode == 0 and res.stdout.strip():
+                lines = res.stdout.strip().splitlines()
+                changelog = "\n".join(lines[:45])
+                if len(lines) > 45:
+                    changelog += "\n\n... (truncated)"
+        except Exception:
+            pass
+
+    if not summary:
+        summary = f"Update details: {raw_line}"
+    if not changelog:
+        changelog = "No detailed changelog published for this package yet."
+
+    return summary, changelog
+
+
+class PackageDetailsDialog(Adw.Window):
+    def __init__(self, parent, pkg_name, raw_line):
+        super().__init__(
+            transient_for=parent,
+            modal=True,
+            title=pkg_name,
+            default_width=520,
+            default_height=460,
+        )
+
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(Adw.HeaderBar())
+
+        page = Adw.PreferencesPage()
+        toolbar.set_content(page)
+        self.set_content(toolbar)
+
+        info_group = Adw.PreferencesGroup(title="Package Info")
+        ver_row = Adw.ActionRow(title=pkg_name, subtitle=raw_line)
+        self.spinner = Gtk.Spinner(spinning=True)
+        ver_row.add_suffix(self.spinner)
+        info_group.add(ver_row)
+        page.add(info_group)
+
+        desc_group = Adw.PreferencesGroup(title="About This Package")
+        self.desc_label = Gtk.Label(
+            label="Loading package details...",
+            wrap=True,
+            xalign=0,
+            margin_top=10,
+            margin_bottom=10,
+            margin_start=12,
+            margin_end=12,
+        )
+        desc_card = Gtk.Box()
+        desc_card.add_css_class("card")
+        desc_card.append(self.desc_label)
+        desc_group.add(desc_card)
+        page.add(desc_group)
+
+        changes_group = Adw.PreferencesGroup(title="What's New / Changes")
+        scrolled = Gtk.ScrolledWindow(min_content_height=190, hexpand=True)
+        scrolled.add_css_class("card")
+
+        self.changes_view = Gtk.TextView(
+            editable=False,
+            cursor_visible=False,
+            wrap_mode=Gtk.WrapMode.WORD_CHAR,
+            top_margin=10,
+            bottom_margin=10,
+            left_margin=12,
+            right_margin=12,
+        )
+        self.changes_view.get_buffer().set_text("Fetching changelog...")
+        scrolled.set_child(self.changes_view)
+        changes_group.add(scrolled)
+        page.add(changes_group)
+
+        threading.Thread(
+            target=self._load, args=(pkg_name, raw_line), daemon=True
+        ).start()
+
+    def _load(self, pkg_name, raw_line):
+        summary, changelog = fetch_package_details(pkg_name, raw_line)
+        GLib.idle_add(self._apply, summary, changelog)
+
+    def _apply(self, summary, changelog):
+        self.spinner.stop()
+        self.desc_label.set_text(summary)
+        self.changes_view.get_buffer().set_text(changelog)
+        return False
+
+
 class ElevateUpdaterWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="ElevateOS Updater")
-        self.set_default_size(580, 600)
+        self.set_default_size(580, 620)
         self.pkg_rows = []
         self.busy = False
         self.pretty_name, self.current_ver = read_os_release()
@@ -41,7 +184,6 @@ class ElevateUpdaterWindow(Adw.ApplicationWindow):
         toolbar.set_content(page)
         self.set_content(toolbar)
 
-        # 1. System Status Group
         status_group = Adw.PreferencesGroup(title="System Status")
         self.status_row = Adw.ActionRow(
             title=f"{self.pretty_name} (LTS)",
@@ -65,14 +207,12 @@ class ElevateUpdaterWindow(Adw.ApplicationWindow):
         status_group.add(self.status_row)
         page.add(status_group)
 
-        # 2. Available Updates Group
         self.updates_group = Adw.PreferencesGroup(
             title="Available Updates",
             description="No check run yet.",
         )
         page.add(self.updates_group)
 
-        # 3. Major Release Group
         release_group = Adw.PreferencesGroup(title="ElevateOS Release Channel")
         self.release_row = Adw.ActionRow(
             title=f"Current Release: ElevateOS {self.current_ver} (LTS)",
@@ -86,7 +226,6 @@ class ElevateUpdaterWindow(Adw.ApplicationWindow):
         release_group.add(self.release_row)
         page.add(release_group)
 
-        # 4. Expandable Live Log Group
         log_group = Adw.PreferencesGroup(title="Update Log")
         self.expander = Gtk.Expander(label="Show terminal output")
         scrolled = Gtk.ScrolledWindow(min_content_height=180, hexpand=True)
@@ -202,17 +341,30 @@ class ElevateUpdaterWindow(Adw.ApplicationWindow):
             self.upgrade_btn.set_sensitive(False)
             return False
 
-        self.updates_group.set_description(f"{len(lines)} update(s) ready to install.")
+        self.updates_group.set_description(
+            f"{len(lines)} update(s) ready. Click any package to see what's new."
+        )
         for line in lines:
             pkg_name = line.split("/", 1)[0]
             details = line.split(" ", 1)[1] if " " in line else line
-            row = Adw.ActionRow(title=pkg_name, subtitle=details)
+            row = Adw.ActionRow(
+                title=pkg_name,
+                subtitle=details,
+                activatable=True,
+            )
+            arrow = Gtk.Image.new_from_icon_name("go-next-symbolic")
+            row.add_suffix(arrow)
+            row.connect("activated", self.on_pkg_row_activated, pkg_name, line)
             self.updates_group.add(row)
             self.pkg_rows.append(row)
 
         self.set_busy(False, f"{len(lines)} update(s) available.")
         self.upgrade_btn.set_sensitive(True)
         return False
+
+    def on_pkg_row_activated(self, _row, pkg_name, raw_line):
+        dialog = PackageDetailsDialog(self, pkg_name, raw_line)
+        dialog.present()
 
     def on_upgrade_clicked(self, _btn):
         if self.busy:
