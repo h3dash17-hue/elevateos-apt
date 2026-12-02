@@ -2,6 +2,29 @@
 set -e
 glib-compile-schemas /usr/share/glib-2.0/schemas || true
 /usr/libexec/elevateos-restore-branding || true
+
 if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
   systemctl try-restart accounts-daemon.service || true
+  systemctl daemon-reload || true
+  if [ -e /dev/zram0 ]; then
+    swapon --show --noheadings 2>/dev/null | grep -q '^/dev/zram0 ' || swapon /dev/zram0 || true
+  else
+    systemctl start systemd-zram-setup@zram0.service 2>/dev/null || true
+  fi
+fi
+
+if command -v gsettings >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1; then
+  for home in /home/*; do
+    [ -d "$home" ] || continue
+    user=$(basename "$home")
+    id "$user" >/dev/null 2>&1 || continue
+    current=$(runuser -u "$user" -- dbus-run-session -- gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)
+    case "$current" in
+      *ubuntu-appindicators@ubuntu.com*) ;;
+      \[*\])
+        updated=$(printf '%s' "$current" | sed "s/\]$/, 'ubuntu-appindicators@ubuntu.com']/")
+        runuser -u "$user" -- dbus-run-session -- gsettings set org.gnome.shell enabled-extensions "$updated" 2>/dev/null || true
+        ;;
+    esac
+  done
 fi
