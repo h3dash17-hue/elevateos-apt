@@ -148,3 +148,18 @@ SHA256: b03784d068080db3ab4f66d910db97d00998380f5be304b6a67d80bbf28574e4
 SHA512: 70ef95bb403fbdcbc9d1f7822cb8550c2c3c0b8e2fa7f7d16c627da81ef1fca526f609edab7cdf4ce827db76462db55f3b40f41afa17b88e454dc4401413f9ee
 Description: ElevateOS wallpapers, settings, and release upgrader
 
+Package: elevateos-settings
+Architecture: all
+Version: 2026.12.02-4
+Priority: optional
+Section: misc
+Maintainer: ElevateOS <apt@elevateos.org>
+Depends: curl, libglib2.0-bin, python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, pkexec, systemd-zram-generator, gnome-shell-extension-appindicator, libnotify-bin
+Filename: pool/elevateos-settings_2026.12.02-4_all.deb
+Size: 2095996
+MD5sum: 8d172ab4499ca76d5a8cb377334fa26c
+SHA1: 5be2716a6c636220ee6790c6335a40df08b8e2e1
+SHA256: 07dada0341d7eb432421c628162e1df042e70940ef0b94a0e5b0e42e3eaa03a1
+SHA512: a91127e06e3b8a5d5cd03377f0ad1f97ffd064e3d53436b0062e60f1eb14bc3a3a7d358fe4280a2d6861d1482c5552c9a5b96f800acdeec4e05a000ad7837a9d
+Description: ElevateOS wallpapers, settings, and release upgrader
+
