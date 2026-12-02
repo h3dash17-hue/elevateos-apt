@@ -1,21 +1,21 @@
 Architectures: amd64 all
-Date: Wed, 02 Dec 2026 14:12:54 +0000
+Date: Wed, 02 Dec 2026 14:26:58 +0000
 Label: ElevateOS
 Origin: ElevateOS
 Suite: ./
 MD5Sum:
- 1acb63573cc3a3b39250b2744dab400b             7224 Packages
- c0212bb9a3b7e58eaf0055fdb820728a             2448 Packages.gz
- 2c7dd148d14a8e471acb7f314f9e219b              108 Release
+ 7729de377a510acd0152eefa37467108             7965 Packages
+ f9bb9f32f1ec3f0932ee4a068942bb96             2633 Packages.gz
+ 745bc82652fd199f33e5c5d4a0512634              108 Release
 SHA1:
- d8f60f8fe2d176d2acd6406db444ab841709f839             7224 Packages
- ad232ae81dc20ac2ec57cd57d7411c796e7c8020             2448 Packages.gz
- 095aada306a3892a1edfacd823386abe6c44339d              108 Release
+ b4cd0c2ad9073a6615874f7b78566c24f2d42db7             7965 Packages
+ 26caade953e81b7d39a931fff9fb2742ee2cf751             2633 Packages.gz
+ 7f1abc43d3d88a92d822138ff4f147d22b5013b0              108 Release
 SHA256:
- 548f3e63af8cfcae42d6836a579833255bfe7c163c557bd46890d1128419414e             7224 Packages
- 906d95329fe08429d6da9cf1f916b466bcab8256bd7eaa74b0dfa18c3947c235             2448 Packages.gz
- b511c198873c34714886d6b8f94ebf9b93a45d8d1da58589cd8aa80ba4f8be17              108 Release
+ 4119260297abc7d912bdb903950b11b5d8193b99a8b78c0e7fd74b96e91dbc8c             7965 Packages
+ fb2d6b0ccb1633182b9ebeb94bf6d9d81fa3f197e82d7b2a077e8afe50ebe044             2633 Packages.gz
+ 410e4eba051b2a31b0c61d5328f412dfcf63bbf59828fc6bd8754ff3fc03513f              108 Release
 SHA512:
- c63a6b47c50cb74beaed4dbd9fbe396d3a8098c9ac464f249598c3aab7acd74d97c7fa520c9c0c0fc3cd0ea1a6f32744544a80598ff4f1647235fdf287e1a094             7224 Packages
- 835cddff2957b6e3a7a27a8b991e64d32bc243f7ec086ca53e4eb68cf11a4fb8f508d1da7922594fe94d04342adea770d1ea9cca2f5f2607e90817483570e38b             2448 Packages.gz
- 3b5ab198a7def8e95bed1ff1b0ddd22063b96180b50e599935f449f1f774dccf072b7d5ada72434a967c017b2b62f4a0cebb696bfe76add639ba8ba08ef82bd1              108 Release
+ 9e6f6b3d355812022802b5464bafc4a759a1aabb5b8522117d7a1257d67ee604df0635c33d5e8cfadf08429da50dbc1457404bb406755358afd167ac549a4a42             7965 Packages
+ e317ffce45fe156de88876d08b978ac5a8925ac05ca6538c93fe92d840d8eff00d40d22970d41315b49da75751366ef5f0754d60a9e21e5fea9501e1749969e2             2633 Packages.gz
+ 77e22e5b301a435e1b5dad826052e8dcdf25fd970b6b40eb5eaef75c11b1031bb96fa9aceb234afcd6181f43723df71cc0e1ee0e967b9f868c8d4151f2d3fd10              108 Release
