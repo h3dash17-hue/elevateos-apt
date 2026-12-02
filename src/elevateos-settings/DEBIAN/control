@@ -3,6 +3,6 @@ Version: 2026.12.01-3
 Section: misc
 Priority: optional
 Architecture: all
-Depends: curl, libglib2.0-bin, python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, pkexec
+Depends: curl, libglib2.0-bin, python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, pkexec, systemd-zram-generator
 Maintainer: ElevateOS <apt@elevateos.org>
 Description: ElevateOS wallpapers, settings, and release upgrader
