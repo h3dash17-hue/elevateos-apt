@@ -180,6 +180,21 @@ Description: ElevateOS wallpapers, settings, and release upgrader
 
 Package: elevateos-settings
 Architecture: all
+Version: 2026.12.03-1
+Priority: optional
+Section: misc
+Maintainer: ElevateOS <apt@elevateos.org>
+Depends: curl, libglib2.0-bin, python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, pkexec, systemd-zram-generator, gnome-shell-extension-appindicator, libnotify-bin
+Filename: pool/elevateos-settings_2026.12.03-1_all.deb
+Size: 2064636
+MD5sum: 986f2ee636b3a3f5e57c9738d5fa464a
+SHA1: c23fe30c36213bb1ff5bfdf1f6c88aaa0981c5a2
+SHA256: 88ead1714178001cb3a65d95a588bf2dd58058cdf07adb45c19fbf6317234d54
+SHA512: 60bdeaaee17873dbd4fc0549eecbc9dc21b4d572c4c20092fd91b7aa1fec882ef26662b09e961b979db9d1db110f6fe57d5cc8605fcabd83680a5c905cbacb5b
+Description: ElevateOS wallpapers, settings, and release upgrader
+
+Package: elevateos-settings
+Architecture: all
 Version: 2026.12.03-2
 Priority: optional
 Section: misc
