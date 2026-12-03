@@ -12,7 +12,6 @@ case "$1" in
     apt-get update -qq
     apt-get -o Dpkg::Options::="--force-confdef" \
             -o Dpkg::Options::="--force-confold" \
-            --with-new-pkgs \
             dist-upgrade -y
     dpkg --audit
     ;;

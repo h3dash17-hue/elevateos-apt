@@ -1,21 +1,21 @@
 Architectures: amd64 all
-Date: Wed, 02 Dec 2026 14:26:58 +0000
+Date: Thu, 03 Dec 2026 09:18:13 +0000
 Label: ElevateOS
 Origin: ElevateOS
 Suite: ./
 MD5Sum:
  7729de377a510acd0152eefa37467108             7965 Packages
- f9bb9f32f1ec3f0932ee4a068942bb96             2633 Packages.gz
- 745bc82652fd199f33e5c5d4a0512634              108 Release
+ 710ee9e3258fccc4b021f9c19b6219a2             2633 Packages.gz
+ 89a6d9d98463f7c23ed8b24f64fd2674              108 Release
 SHA1:
  b4cd0c2ad9073a6615874f7b78566c24f2d42db7             7965 Packages
- 26caade953e81b7d39a931fff9fb2742ee2cf751             2633 Packages.gz
- 7f1abc43d3d88a92d822138ff4f147d22b5013b0              108 Release
+ c815d6fd7abd9810262109c23a52ec315714a231             2633 Packages.gz
+ bed26f1b9ab85a2b066f90b831469082f11fb58e              108 Release
 SHA256:
  4119260297abc7d912bdb903950b11b5d8193b99a8b78c0e7fd74b96e91dbc8c             7965 Packages
- fb2d6b0ccb1633182b9ebeb94bf6d9d81fa3f197e82d7b2a077e8afe50ebe044             2633 Packages.gz
- 410e4eba051b2a31b0c61d5328f412dfcf63bbf59828fc6bd8754ff3fc03513f              108 Release
+ 2f281c81e2a99902dcd6cbdf0018bdd36958eec99b7df6c3660854aca57dade5             2633 Packages.gz
+ 40ba821574f480368a058d5719e0fd5dd5f049228c7a872c02c887b41c5150d7              108 Release
 SHA512:
  9e6f6b3d355812022802b5464bafc4a759a1aabb5b8522117d7a1257d67ee604df0635c33d5e8cfadf08429da50dbc1457404bb406755358afd167ac549a4a42             7965 Packages
- e317ffce45fe156de88876d08b978ac5a8925ac05ca6538c93fe92d840d8eff00d40d22970d41315b49da75751366ef5f0754d60a9e21e5fea9501e1749969e2             2633 Packages.gz
- 77e22e5b301a435e1b5dad826052e8dcdf25fd970b6b40eb5eaef75c11b1031bb96fa9aceb234afcd6181f43723df71cc0e1ee0e967b9f868c8d4151f2d3fd10              108 Release
+ bda532e7640265b9bd1f6bedfdacd258c9b0cad457cf1441ccdd092d39b449c170efe29efcdc6cc08c986e5db21a3c02e9d8459b89f2445d7e59f92cfd07c8d2             2633 Packages.gz
+ d7be43f9a309122ff7582ae29e182fa620dc70bea5fe23212d12625bf37efc17c65fc8f6e6b4606c5891d466430df5634787494ad6f688ed55d84684f8c0b3a2              108 Release
